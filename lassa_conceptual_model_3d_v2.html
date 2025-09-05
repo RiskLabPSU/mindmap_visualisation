@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Lassa Fever Conceptual Model - Stable Base</title>
+
+    <style>
+
+        body { margin: 0; font-family: sans-serif; background-color: #f0f0f0; color: #333; }
+
+        
+
+        #3d-graph { 
+
+            position: absolute; 
+
+            top: 0; 
+
+            left: 0; 
+
+            width: 100vw; 
+
+            height: 100vh; 
+
+            z-index: 1; /* Bottom layer */
+
+        }
+
+        #info-box, #legend {
+
+            position: absolute;
+
+            top: 10px;
+
+            background: rgba(255,255,255,0.8);
+
+            padding: 10px;
+
+            border-radius: 5px;
+
+            border: 1px solid #ccc;
+
+            z-index: 3; /* Top layer (on top of everything) */
+
+        }
+
+        
+
+        #info-box { left: 10px; max-width: 300px; }
+
+        #legend { right: 10px; }
+
+        #legend h4 { margin-top: 0; margin-bottom: 5px; }
+
+        #legend ul { list-style: none; padding: 0; margin: 0; }
+
+        #legend li { margin-bottom: 2px; }
+
+        #legend span { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border: 1px solid #555; vertical-align: middle; }
+
+        
+
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.6); }
+
+        .modal-content { background-color: #fefefe; margin: 15% auto; padding: 20px; border: 1px solid #888; width: 80%; max-width: 600px; border-radius: 10px; color: #333; }
+
+        .close-button { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+
+        .close-button:hover, .close-button:focus { color: #000; text-decoration: none; }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div id="3d-graph"></div>
+
+    <div id="info-box">
+
+        <strong>Lassa Fever Conceptual Model</strong><br>
+
+        Click nodes for details. Left click and drag to rotate, right click and drag to pan scroll to zoom.<br>
+
+        Hover over nodes to highlight upstream and downstream links.
+
+    </div>
+
+    <div id="legend"></div>
+
+    <div id="nodeModal" class="modal">
+
+      <div class="modal-content">
+
+        <span class="close-button">&times;</span>
+
+        <div id="modal-text"></div>
+
+      </div>
+
+    </div>
+
+    
+
+    <!-- Data will be injected here by R -->
+
+    <script id="graph-data" type="application/json">
+
+    {"nodes":[{"id":1,"label":"Poverty","type":"Socioeconomic","group":"Upstream Driver","popup_html":"<b>Poverty<\/b><hr><b>Note 1:<\/b> Upstream socioeconomic determinant affecting multiple downstream pathways.<br><b>Note 2:<\/b> [Link to relevant WHO or World Bank poverty data]","centrality":2,"fx":-150,"fy":240,"fz":0},{"id":2,"label":"Household Level poverty","type":"Socioeconomic","group":"Community State","popup_html":"<b>Household Level poverty<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":6,"fx":null,"fy":null,"fz":null},{"id":3,"label":"Community Level Poverty","type":"Socioeconomic","group":"Household State","popup_html":"<b>Community Level Poverty<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":5,"fx":null,"fy":null,"fz":null},{"id":4,"label":"Food Insecurity","type":"Socioeconomic","group":"Household Economics","popup_html":"<b>Food Insecurity<\/b><hr><b>Note 1:<\/b> A direct consequence of poverty and a primary driver of high-risk hunting behaviors.<br><b>Note 2:<\/b> Redding et al. (2021)","centrality":5,"fx":-100,"fy":180,"fz":0},{"id":5,"label":"Annual Climatic Cycle","type":"Environmental","group":"Climate","popup_html":"<b>Annual Climatic Cycle<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":2,"fx":150,"fy":240,"fz":0},{"id":6,"label":"Rainfall","type":"Environmental","group":"Climate","popup_html":"<b>Rainfall<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":4,"fx":null,"fy":null,"fz":null},{"id":7,"label":"Temperature","type":"Environmental","group":"Climate","popup_html":"<b>Temperature<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":3,"fx":null,"fy":null,"fz":null},{"id":8,"label":"Transport Infrastructure","type":"Built Environment","group":"Infrastructure","popup_html":"<b>Transport Infrastructure<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":2,"fx":null,"fy":null,"fz":null},{"id":9,"label":"Road Quality","type":"Built Environment","group":"Infrastructure","popup_html":"<b>Road Quality<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":5,"fx":null,"fy":null,"fz":null},{"id":10,"label":"Supply Chain","type":"Socioeconomic","group":"Market Force","popup_html":"<b>Supply Chain<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":5,"fx":null,"fy":null,"fz":null},{"id":11,"label":"Theft","type":"Behavioural","group":"Social Factor","popup_html":"<b>Theft<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":2,"fx":null,"fy":null,"fz":null},{"id":12,"label":"Water/Sanitation Infrastructure","type":"Built Environment","group":"Infrastructure","popup_html":"<b>Water/Sanitation Infrastructure<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":2,"fx":null,"fy":null,"fz":null},{"id":13,"label":"Healthcare Access","type":"Socioeconomic","group":"Healthcare","popup_html":"<b>Healthcare Access<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":2,"fx":null,"fy":null,"fz":null},{"id":14,"label":"Seed Availability","type":"Socioeconomic","group":"Agriculture","popup_html":"<b>Seed Availability<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":2,"fx":null,"fy":null,"fz":null},{"id":15,"label":"Market Demand","type":"Socioeconomic","group":"Market Force","popup_html":"<b>Market Demand<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":1,"fx":null,"fy":null,"fz":null},{"id":16,"label":"Traditional House Construction","type":"Built Environment","group":"Housing Material","popup_html":"<b>Traditional House Construction<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":3,"fx":null,"fy":null,"fz":null},{"id":17,"label":"Thatch Roof","type":"Built Environment","group":"Housing Material","popup_html":"<b>Thatch Roof<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":3,"fx":null,"fy":null,"fz":null},{"id":18,"label":"Storage of Harvest in Houses","type":"Behavioural","group":"Domestic Practice","popup_html":"<b>Storage of Harvest in Houses<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":2,"fx":null,"fy":null,"fz":null},{"id":19,"label":"Costs of Containers","type":"Socioeconomic","group":"Household Economics","popup_html":"<b>Costs of Containers<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":4,"fx":null,"fy":null,"fz":null},{"id":20,"label":"Preference for Rodent Meat Consumption","type":"Behavioural","group":"Cultural Preference","popup_html":"<b>Preference for Rodent Meat Consumption<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":3,"fx":null,"fy":null,"fz":null},{"id":21,"label":"Market Demand for High Value Bushmeat","type":"Socioeconomic","group":"Market Force","popup_html":"<b>Market Demand for High Value Bushmeat<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":3,"fx":null,"fy":null,"fz":null},{"id":22,"label":"Crop Type","type":"Ecological","group":"Agriculture","popup_html":"<b>Crop Type<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":7,"fx":null,"fy":null,"fz":null},{"id":23,"label":"Food Preferences","type":"Behavioural","group":"Cultural Preference","popup_html":"<b>Food Preferences<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":1,"fx":null,"fy":null,"fz":null},{"id":24,"label":"Burrows in Walls and Floor","type":"Built Environment","group":"Housing Feature","popup_html":"<b>Burrows in Walls and Floor<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":2,"fx":null,"fy":null,"fz":null},{"id":25,"label":"Beds in Houses","type":"Built Environment","group":"Housing Feature","popup_html":"<b>Beds in Houses<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":1,"fx":null,"fy":null,"fz":null},{"id":26,"label":"Clothing Storage in Houses","type":"Built Environment","group":"Housing Feature","popup_html":"<b>Clothing Storage in Houses<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":2,"fx":null,"fy":null,"fz":null},{"id":27,"label":"Food Storage in Houses","type":"Behavioural","group":"Domestic Practice","popup_html":"<b>Food Storage in Houses<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":3,"fx":null,"fy":null,"fz":null},{"id":28,"label":"Standing Water Containers in Houses","type":"Built Environment","group":"Domestic Practice","popup_html":"<b>Standing Water Containers in Houses<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":4,"fx":null,"fy":null,"fz":null},{"id":29,"label":"Burning Fields, Plowing for Crop Preparation","type":"Behavioural","group":"Agriculture","popup_html":"<b>Burning Fields, Plowing for Crop Preparation<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":3,"fx":null,"fy":null,"fz":null},{"id":30,"label":"Animal Competitors, Predation","type":"Ecological","group":"Community Ecology","popup_html":"<b>Animal Competitors, Predation<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":3,"fx":null,"fy":null,"fz":null},{"id":31,"label":"Nesting Materials","type":"Ecological","group":"Rodent Resource","popup_html":"<b>Nesting Materials<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":3,"fx":null,"fy":null,"fz":null},{"id":32,"label":"Uncovered Containers","type":"Built Environment","group":"Domestic Practice","popup_html":"<b>Uncovered Containers<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":4,"fx":null,"fy":null,"fz":null},{"id":33,"label":"Rodent Movement Between Fields and Houses","type":"Ecological","group":"Rodent Behaviour","popup_html":"<b>Rodent Movement Between Fields and Houses<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":5,"fx":null,"fy":null,"fz":null},{"id":34,"label":"Shelter for Rodents","type":"Ecological","group":"Rodent Resource","popup_html":"<b>Shelter for Rodents<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":5,"fx":null,"fy":null,"fz":null},{"id":35,"label":"Food for Rodents","type":"Ecological","group":"Rodent Resource","popup_html":"<b>Food for Rodents<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":2,"fx":null,"fy":null,"fz":null},{"id":36,"label":"Water for Rodents","type":"Ecological","group":"Rodent Resource","popup_html":"<b>Water for Rodents<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":2,"fx":null,"fy":null,"fz":null},{"id":37,"label":"Rodents in Fields","type":"Ecological","group":"Rodent Population","popup_html":"<b>Rodents in Fields<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":11,"fx":0,"fy":180,"fz":0},{"id":38,"label":"Field Kitchens","type":"Behavioural","group":"Domestic Practice","popup_html":"<b>Field Kitchens<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":3,"fx":null,"fy":null,"fz":null},{"id":39,"label":"Rodents in Homes","type":"Ecological","group":"Rodent Population","popup_html":"<b>Rodents in Homes<\/b><hr><b>Note 1:<\/b> Presence of M. natalensis within human dwellings; a critical nexus for transmission.<br><b>Note 2:<\/b> [Estimate of household infestation rates from previous studies]","centrality":13,"fx":100,"fy":180,"fz":0},{"id":40,"label":"Organised Hunting of Rodents","type":"Behavioural","group":"Hunting","popup_html":"<b>Organised Hunting of Rodents<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":7,"fx":null,"fy":null,"fz":null},{"id":41,"label":"Opportunistic Hunting of Rodents","type":"Behavioural","group":"Hunting","popup_html":"<b>Opportunistic Hunting of Rodents<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":7,"fx":null,"fy":null,"fz":null},{"id":42,"label":"Killing Rodents for Pest Control","type":"Behavioural","group":"Pest Control","popup_html":"<b>Killing Rodents for Pest Control<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":4,"fx":null,"fy":null,"fz":null},{"id":43,"label":"Rodent Urine Contamination","type":"Exposure","group":"Environmental","popup_html":"<b>Rodent Urine Contamination<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":3,"fx":null,"fy":null,"fz":null},{"id":44,"label":"Playing with Rodents","type":"Exposure","group":"Direct","popup_html":"<b>Playing with Rodents<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":4,"fx":null,"fy":null,"fz":null},{"id":45,"label":"Rodent Bites and Saliva Contamination","type":"Exposure","group":"Direct","popup_html":"<b>Rodent Bites and Saliva Contamination<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":3,"fx":null,"fy":null,"fz":null},{"id":46,"label":"Rodent Faecal Contamination","type":"Exposure","group":"Environmental","popup_html":"<b>Rodent Faecal Contamination<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":2,"fx":null,"fy":null,"fz":null},{"id":47,"label":"Contamination of Food and Water","type":"Exposure","group":"Environmental","popup_html":"<b>Contamination of Food and Water<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":2,"fx":null,"fy":null,"fz":null},{"id":48,"label":"Cleaning/Dressing Rodent Meat","type":"Exposure","group":"Direct","popup_html":"<b>Cleaning/Dressing Rodent Meat<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":4,"fx":null,"fy":null,"fz":null},{"id":49,"label":"Direct Contact with Rodent Body Fluid","type":"Exposure","group":"Direct Contact","popup_html":"<b>Direct Contact with Rodent Body Fluid<\/b><hr><b>Note 1:<\/b> Represents a composite of activities leading to direct exposure (e.g., bites, butchering).<br><b>Note 2:<\/b> Firth et al. (2012)","centrality":12,"fx":-80,"fy":50,"fz":0},{"id":50,"label":"Indirect Contact with Rodent Body Fluid","type":"Exposure","group":"Indirect Contact","popup_html":"<b>Indirect Contact with Rodent Body Fluid<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":10,"fx":80,"fy":50,"fz":0},{"id":51,"label":"Parenteral/Percutaneous Viral Entry","type":"Exposure","group":"Entry Route","popup_html":"<b>Parenteral/Percutaneous Viral Entry<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":2,"fx":null,"fy":null,"fz":null},{"id":52,"label":"Respiratory Viral Entry (Inhalation)","type":"Exposure","group":"Entry Route","popup_html":"<b>Respiratory Viral Entry (Inhalation)<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":3,"fx":null,"fy":null,"fz":null},{"id":53,"label":"Other Mucosal Entry","type":"Exposure","group":"Entry Route","popup_html":"<b>Other Mucosal Entry<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":3,"fx":null,"fy":null,"fz":null},{"id":54,"label":"LASV Infection in Humans","type":"Clinical","group":"Infection State","popup_html":"<b>LASV Infection in Humans<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":8,"fx":0,"fy":-10,"fz":0},{"id":55,"label":"Cooking Meat (Effective Virus Inactivation)","type":"Behavioural","group":"Protective Behaviour","popup_html":"<b>Cooking Meat (Effective Virus Inactivation)<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":2,"fx":null,"fy":null,"fz":null},{"id":56,"label":"Consumption of Bushmeat","type":"Behavioural","group":"Consumption","popup_html":"<b>Consumption of Bushmeat<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":2,"fx":null,"fy":null,"fz":null},{"id":57,"label":"No LASV Transmission","type":"Outcome","group":"Transmission Outcome","popup_html":"<b>No LASV Transmission<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":1,"fx":null,"fy":null,"fz":null},{"id":58,"label":"Asymptomatic Infection","type":"Clinical","group":"Disease State","popup_html":"<b>Asymptomatic Infection<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":2,"fx":null,"fy":null,"fz":null},{"id":59,"label":"Lassa Fever","type":"Clinical","group":"Individual State","popup_html":"<b>Lassa Fever<\/b><hr><b>Note 1:<\/b> The primary clinical outcome of interest for human infection.<br><b>Note 2:<\/b> Basinski et al. (2021)","centrality":5,"fx":20,"fy":-80,"fz":0},{"id":60,"label":"Human-to-Human Transmission in Homes/Community","type":"Transmission","group":"Community","popup_html":"<b>Human-to-Human Transmission in Homes/Community<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":5,"fx":-100,"fy":-200,"fz":0},{"id":61,"label":"Human Density in Homes","type":"Socioeconomic","group":"Domestic Practice","popup_html":"<b>Human Density in Homes<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":1,"fx":null,"fy":null,"fz":null},{"id":62,"label":"Caregiving Behaviours","type":"Behavioural","group":"Healthcare","popup_html":"<b>Caregiving Behaviours<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":1,"fx":null,"fy":null,"fz":null},{"id":63,"label":"Nosocomial Transmission","type":"Transmission","group":"Healthcare","popup_html":"<b>Nosocomial Transmission<\/b><hr><b>Note 1:<\/b> Transmission within a formal or informal healthcare setting; a key amplification pathway.<br><b>Note 2:<\/b> [Cite relevant NCDC reports or outbreak investigations]","centrality":3,"fx":0,"fy":-200,"fz":0},{"id":64,"label":"Does Not Seek Care","type":"Behavioural","group":"Healthcare","popup_html":"<b>Does Not Seek Care<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":4,"fx":null,"fy":null,"fz":null},{"id":65,"label":"Goes to Pharmacy","type":"Behavioural","group":"Healthcare","popup_html":"<b>Goes to Pharmacy<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":4,"fx":null,"fy":null,"fz":null},{"id":66,"label":"Goes to Traditional Healer","type":"Behavioural","group":"Healthcare","popup_html":"<b>Goes to Traditional Healer<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":4,"fx":null,"fy":null,"fz":null},{"id":67,"label":"Goes to Peripheral Health Unit","type":"Behavioural","group":"Healthcare","popup_html":"<b>Goes to Peripheral Health Unit<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":7,"fx":100,"fy":-200,"fz":0},{"id":68,"label":"LASV Testing","type":"Clinical","group":"Diagnosis","popup_html":"<b>LASV Testing<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":2,"fx":null,"fy":null,"fz":null},{"id":69,"label":"Lassa Fever Survival","type":"Outcome","group":"Health Outcome","popup_html":"<b>Lassa Fever Survival<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":7,"fx":-50,"fy":-240,"fz":0},{"id":70,"label":"Admission to Lassa Fever Specialist Care Unit","type":"Clinical","group":"Treatment","popup_html":"<b>Admission to Lassa Fever Specialist Care Unit<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":4,"fx":null,"fy":null,"fz":null},{"id":71,"label":"Long-Term Sequelae","type":"Outcome","group":"Health Outcome","popup_html":"<b>Long-Term Sequelae<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":1,"fx":null,"fy":null,"fz":null},{"id":72,"label":"Social, Psychological, Economic Impacts of Lassa Fever","type":"Socioeconomic","group":"Disease Impact","popup_html":"<b>Social, Psychological, Economic Impacts of Lassa Fever<\/b><hr><b>Note 1:<\/b> N/A<br><b>Note 2:<\/b> N/A","centrality":1,"fx":null,"fy":null,"fz":null},{"id":73,"label":"Lassa Fever Associated Death","type":"Outcome","group":"Health Outcome","popup_html":"<b>Lassa Fever Associated Death<\/b><hr><b>Note 1:<\/b> The most severe clinical outcome, with significant follow-on social and economic impacts.<br><b>Note 2:<\/b> Grant et al. (2023)","centrality":6,"fx":50,"fy":-240,"fz":0}],"links":[{"source":1,"target":2,"type":"evidenced","strength":1},{"source":1,"target":3,"type":"evidenced","strength":1},{"source":2,"target":16,"type":"evidenced","strength":1},{"source":2,"target":17,"type":"evidenced","strength":1},{"source":2,"target":19,"type":"evidenced","strength":1},{"source":2,"target":14,"type":"evidenced","strength":1},{"source":2,"target":4,"type":"evidenced","strength":1},{"source":3,"target":10,"type":"evidenced","strength":1},{"source":3,"target":11,"type":"evidenced","strength":1},{"source":3,"target":12,"type":"evidenced","strength":1},{"source":3,"target":9,"type":"evidenced","strength":1},{"source":4,"target":20,"type":"evidenced","strength":1},{"source":4,"target":21,"type":"evidenced","strength":1},{"source":5,"target":6,"type":"evidenced","strength":1},{"source":5,"target":7,"type":"evidenced","strength":1},{"source":6,"target":9,"type":"evidenced","strength":1},{"source":6,"target":4,"type":"hypothesised","strength":0.5},{"source":6,"target":22,"type":"hypothesised","strength":0.5},{"source":7,"target":4,"type":"hypothesised","strength":0.5},{"source":7,"target":22,"type":"hypothesised","strength":0.5},{"source":8,"target":9,"type":"evidenced","strength":1},{"source":8,"target":13,"type":"evidenced","strength":1},{"source":9,"target":10,"type":"evidenced","strength":1},{"source":9,"target":13,"type":"evidenced","strength":1},{"source":10,"target":16,"type":"evidenced","strength":1},{"source":10,"target":17,"type":"evidenced","strength":1},{"source":10,"target":28,"type":"evidenced","strength":1},{"source":11,"target":18,"type":"evidenced","strength":1},{"source":12,"target":28,"type":"evidenced","strength":1},{"source":14,"target":22,"type":"hypothesised","strength":0.5},{"source":15,"target":22,"type":"hypothesised","strength":0.5},{"source":16,"target":24,"type":"evidenced","strength":1},{"source":17,"target":34,"type":"evidenced","strength":1},{"source":18,"target":27,"type":"evidenced","strength":1},{"source":19,"target":26,"type":"evidenced","strength":1},{"source":19,"target":27,"type":"evidenced","strength":1},{"source":19,"target":28,"type":"evidenced","strength":1},{"source":20,"target":40,"type":"evidenced","strength":1},{"source":20,"target":41,"type":"evidenced","strength":1},{"source":21,"target":40,"type":"evidenced","strength":1},{"source":21,"target":41,"type":"evidenced","strength":1},{"source":22,"target":37,"type":"evidenced","strength":1},{"source":22,"target":29,"type":"evidenced","strength":1},{"source":23,"target":22,"type":"evidenced","strength":1},{"source":24,"target":34,"type":"evidenced","strength":1},{"source":25,"target":31,"type":"evidenced","strength":1},{"source":26,"target":31,"type":"evidenced","strength":1},{"source":27,"target":32,"type":"evidenced","strength":1},{"source":28,"target":32,"type":"evidenced","strength":1},{"source":29,"target":37,"type":"hypothesised","strength":0.5},{"source":29,"target":33,"type":"hypothesised","strength":0.5},{"source":30,"target":37,"type":"hypothesised","strength":0.5},{"source":30,"target":33,"type":"hypothesised","strength":0.5},{"source":30,"target":34,"type":"hypothesised","strength":0.5},{"source":31,"target":34,"type":"evidenced","strength":1},{"source":32,"target":35,"type":"evidenced","strength":1},{"source":32,"target":36,"type":"evidenced","strength":1},{"source":33,"target":39,"type":"evidenced","strength":1},{"source":33,"target":37,"type":"evidenced","strength":1},{"source":34,"target":39,"type":"evidenced","strength":1},{"source":35,"target":39,"type":"evidenced","strength":1},{"source":36,"target":39,"type":"evidenced","strength":1},{"source":37,"target":38,"type":"hypothesised","strength":0.5},{"source":37,"target":33,"type":"evidenced","strength":1},{"source":37,"target":40,"type":"evidenced","strength":1},{"source":37,"target":41,"type":"evidenced","strength":1},{"source":37,"target":42,"type":"evidenced","strength":1},{"source":37,"target":44,"type":"evidenced","strength":1},{"source":38,"target":37,"type":"hypothesised","strength":0.5},{"source":38,"target":39,"type":"hypothesised","strength":0.5},{"source":39,"target":39,"type":"hypothesised","strength":0.5},{"source":39,"target":40,"type":"evidenced","strength":1},{"source":39,"target":41,"type":"evidenced","strength":1},{"source":39,"target":42,"type":"evidenced","strength":1},{"source":39,"target":43,"type":"evidenced","strength":1},{"source":39,"target":44,"type":"evidenced","strength":1},{"source":39,"target":45,"type":"evidenced","strength":1},{"source":40,"target":48,"type":"hypothesised","strength":0.5},{"source":40,"target":49,"type":"hypothesised","strength":0.5},{"source":40,"target":50,"type":"hypothesised","strength":0.5},{"source":41,"target":48,"type":"hypothesised","strength":0.5},{"source":41,"target":49,"type":"hypothesised","strength":0.5},{"source":41,"target":50,"type":"hypothesised","strength":0.5},{"source":42,"target":49,"type":"hypothesised","strength":0.5},{"source":42,"target":50,"type":"hypothesised","strength":0.5},{"source":43,"target":49,"type":"hypothesised","strength":0.5},{"source":43,"target":50,"type":"hypothesised","strength":0.5},{"source":44,"target":49,"type":"hypothesised","strength":0.5},{"source":44,"target":50,"type":"hypothesised","strength":0.5},{"source":45,"target":49,"type":"hypothesised","strength":0.5},{"source":45,"target":50,"type":"hypothesised","strength":0.5},{"source":46,"target":49,"type":"hypothesised","strength":0.5},{"source":46,"target":50,"type":"hypothesised","strength":0.5},{"source":47,"target":49,"type":"hypothesised","strength":0.5},{"source":47,"target":50,"type":"hypothesised","strength":0.5},{"source":48,"target":49,"type":"hypothesised","strength":0.5},{"source":48,"target":55,"type":"hypothesised","strength":0.5},{"source":49,"target":51,"type":"hypothesised","strength":0.5},{"source":49,"target":52,"type":"hypothesised","strength":0.5},{"source":49,"target":53,"type":"hypothesised","strength":0.5},{"source":50,"target":52,"type":"hypothesised","strength":0.5},{"source":50,"target":53,"type":"hypothesised","strength":0.5},{"source":51,"target":54,"type":"hypothesised","strength":0.5},{"source":52,"target":54,"type":"hypothesised","strength":0.5},{"source":53,"target":54,"type":"hypothesised","strength":0.5},{"source":54,"target":58,"type":"evidenced","strength":1},{"source":54,"target":59,"type":"evidenced","strength":1},{"source":54,"target":60,"type":"hypothesised","strength":0.5},{"source":55,"target":56,"type":"hypothesised","strength":0.5},{"source":56,"target":57,"type":"hypothesised","strength":0.5},{"source":58,"target":64,"type":"evidenced","strength":1},{"source":59,"target":64,"type":"evidenced","strength":1},{"source":59,"target":65,"type":"evidenced","strength":1},{"source":59,"target":66,"type":"evidenced","strength":1},{"source":59,"target":67,"type":"evidenced","strength":1},{"source":60,"target":54,"type":"hypothesised","strength":0.5},{"source":61,"target":60,"type":"hypothesised","strength":0.5},{"source":62,"target":60,"type":"hypothesised","strength":0.5},{"source":63,"target":54,"type":"evidenced","strength":1},{"source":64,"target":69,"type":"hypothesised","strength":0.5},{"source":64,"target":73,"type":"hypothesised","strength":0.5},{"source":65,"target":69,"type":"hypothesised","strength":0.5},{"source":65,"target":73,"type":"hypothesised","strength":0.5},{"source":65,"target":67,"type":"hypothesised","strength":0.5},{"source":66,"target":69,"type":"hypothesised","strength":0.5},{"source":66,"target":73,"type":"evidenced","strength":1},{"source":66,"target":67,"type":"evidenced","strength":1},{"source":67,"target":69,"type":"evidenced","strength":1},{"source":67,"target":73,"type":"evidenced","strength":1},{"source":67,"target":68,"type":"evidenced","strength":1},{"source":67,"target":63,"type":"evidenced","strength":1},{"source":68,"target":70,"type":"evidenced","strength":1},{"source":69,"target":71,"type":"evidenced","strength":1},{"source":69,"target":72,"type":"evidenced","strength":1},{"source":70,"target":63,"type":"evidenced","strength":1},{"source":70,"target":69,"type":"evidenced","strength":1},{"source":70,"target":73,"type":"evidenced","strength":1},{"source":73,"target":60,"type":"hypothesised","strength":0.5}]}
+
+    </script>
+
+    
+
+    <!-- JS LIBRARIES -->
+
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+
+    <script src="https://unpkg.com/three"></script>
+
+    <script src="https://unpkg.com/3d-force-graph"></script>
+
+
+
+        <script type = "module">
+
+        import SpriteText from "https://esm.sh/three-spritetext";
+
+        
+
+        // Safely parse the JSON data from the dedicated script tag
+
+        const graphData = JSON.parse(document.getElementById("graph-data").textContent.trim());
+
+
+
+        // Setup Modal
+
+        const modal = document.getElementById("nodeModal");
+
+        const modalText = document.getElementById("modal-text");
+
+        const closeButton = document.getElementsByClassName("close-button")[0];
+
+        closeButton.onclick = function() { modal.style.display = "none"; }
+
+        window.onclick = function(event) {
+
+            if (event.target == modal) { modal.style.display = "none"; }
+
+        }
+
+
+
+        // Setup Color Scale
+
+        const nodeTypes = [...new Set(graphData.nodes.map(n => n.type))].sort();
+
+        const colorScale = d3.scaleOrdinal(d3.schemeSet1).domain(nodeTypes);
+
+        
+
+        // Create Legend
+
+        const legendContainer = document.getElementById("legend");
+
+        legendContainer.innerHTML = "<h4>Node Type</h4>";
+
+        const legendList = document.createElement("ul");
+
+        nodeTypes.forEach(type => {
+
+            const listItem = document.createElement("li");
+
+            const color = colorScale(type);
+
+            listItem.innerHTML = `<span style="background-color: ${color};"></span> ${type}`;
+
+            legendList.appendChild(listItem);
+
+        });
+
+        legendContainer.appendChild(legendList);
+
+        
+
+        const edgeLegendHeader = document.createElement("h4");
+
+        edgeLegendHeader.textContent = "Edge Type";
+
+        edgeLegendHeader.style.marginTop = "10px";
+
+        legendContainer.appendChild(edgeLegendHeader);
+
+
+
+        const edgeLegendList = document.createElement("ul");
+
+        const edgeTypes = [
+
+            { name: 'Evidenced', color: 'black' },
+
+            { name: 'Hypothesised', color: 'darkred' },
+
+            { name: 'Upstream', color: 'yellow' },
+
+            { name: 'Downstream', color: 'blue' }
+
+        ];
+
+
+
+        edgeTypes.forEach(edge => {
+
+            const listItem = document.createElement("li");
+
+            listItem.innerHTML = `<span style="display: inline-block; width: 12px; height: 2px; background-color: ${edge.color}; margin-right: 5px; vertical-align: middle; border: none;"></span> ${edge.name}`;
+
+            edgeLegendList.appendChild(listItem);
+
+        });
+
+        legendContainer.appendChild(edgeLegendList);
+
+
+
+
+
+        const highlightLinksUp = new Set();
+
+        const highlightLinksDown = new Set();
+
+
+
+        // Pre-process data to build parent/child maps for efficient traversal
+
+        const children = new Map(graphData.nodes.map(node => [node.id, []]));
+
+        const parents = new Map(graphData.nodes.map(node => [node.id, []]));
+
+        graphData.links.forEach(link => {
+
+            const sourceNode = graphData.nodes.find(n => n.id === link.source);
+
+            const targetNode = graphData.nodes.find(n => n.id === link.target);
+
+            if (sourceNode && targetNode) {
+
+                children.get(link.source).push({link: link, node: targetNode});
+
+                parents.get(link.target).push({link: link, node: sourceNode});
+
+            }
+
+        });
+
+
+
+        function traverse(startNode, getNext, linkCollection) {
+
+            const visitedNodes = new Set();
+
+            const stack = [startNode];
+
+
+
+            while (stack.length) {
+
+                const currentNode = stack.pop();
+
+                if (visitedNodes.has(currentNode.id)) continue;
+
+                visitedNodes.add(currentNode.id);
+
+
+
+                const nextLinks = getNext(currentNode.id) || [];
+
+                nextLinks.forEach(entry => {
+
+                    linkCollection.add(entry.link);
+
+                    stack.push(entry.node);
+
+                });
+
+            }
+
+        }
+
+        
+
+        
+
+        // Render the Graph using only default, non-conflicting methods
+
+        const Graph = new ForceGraph3D(document.getElementById('3d-graph'))
+
+            .backgroundColor("#f0f0f0")
+
+            .graphData(graphData)
+
+            .nodeId("id")
+
+            //.nodeLabel("label") // Use default hover labels
+
+            //.nodeVal(node => node.centrality * 0.5 + 2)
+
+            .nodeColor(node => colorScale(node.type))
+
+            .nodeOpacity(0.8)
+
+            //.nodeAutoColorBy("type")
+
+            .linkSource("source")
+
+            .linkTarget("target")
+
+            .linkWidth(link => (highlightLinksUp.has(link) || highlightLinksDown.has(link)) ? 2.5 : 1.5)
+
+            .linkColor(link => {
+
+                if (highlightLinksUp.has(link)) return 'yellow';
+
+                if (highlightLinksDown.has(link)) return 'blue';
+
+                return link.type === 'hypothesised' ? 'darkred' : 'black';
+
+            })
+
+            .linkOpacity(0.7)
+
+            .linkDirectionalArrowLength(6)
+
+            .linkDirectionalArrowRelPos(1)
+
+            .linkDirectionalArrowColor(link => {
+
+                if (highlightLinksUp.has(link)) return 'yellow';
+
+                if (highlightLinksDown.has(link)) return 'blue';
+
+                return link.type === 'hypothesised' ? 'darkred' : 'black';
+
+            })
+
+            .onNodeClick(node => {
+
+                if (node) {
+
+                    modalText.innerHTML = node.popup_html;
+
+                    modal.style.display = "block";
+
+                }
+
+            })
+
+            .nodeThreeObjectExtend(true)
+
+            .nodeThreeObject(node => {
+
+                const sprite = new SpriteText(node.label);
+
+                sprite.material.depthWrite = false; // make sprite background transparent
+
+                sprite.color = node.color; // Use the color assigned by nodeAutoColorBy
+
+                sprite.textHeight = 4;
+
+                const nodeSize = node.centrality * 0.5 + 4;
+
+                sprite.position.y = nodeSize + 4; // Position sprite above node sphere
+
+                return sprite;
+
+            })
+
+            .onNodeHover(node => {
+
+                highlightLinksUp.clear();
+
+                highlightLinksDown.clear();
+
+
+
+                if (node) {
+
+                    // Always traverse downstream normally
+
+                    traverse(node, (id) => children.get(id), highlightLinksDown);
+
+
+
+                    // For upstream, create a filtered map of parents that excludes the feedback loops
+
+                    const filteredParents = (currentId) => {
+
+                        const parentLinks = parents.get(currentId) || [];
+
+                        // Exclude links from nodes 60 and 63 if the current node is 54
+
+                        if (currentId === 54) {
+
+                            return parentLinks.filter(entry => entry.node.id !== 63 && entry.node.id !== 60);
+
+                        }
+
+                        return parentLinks;
+
+                    };
+
+                    traverse(node, filteredParents, highlightLinksUp);
+
+                }
+
+
+
+                // Trigger re-render of link properties
+
+                Graph.linkColor(Graph.linkColor())
+
+                     .linkWidth(Graph.linkWidth())
+
+                     .linkDirectionalArrowColor(Graph.linkDirectionalArrowColor());
+
+            });
+
+            
+
+        // Add Lighting
+
+        Graph.scene().add(new THREE.AmbientLight(0xbbbbbb));
+
+        Graph.scene().add(new THREE.DirectionalLight(0xffffff, 0.6));
+
+            
+
+        // Set initial camera position
+
+        Graph.cameraPosition({ z: 600 });
+
+
+
+        // Spread nodes a little wider
+
+        Graph.d3Force("charge").strength(-240);
+
+    </script>
+
+</body>
+
+</html>
